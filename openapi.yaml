@@ -1,0 +1,99 @@
+openapi: 3.1.0
+info:
+  title: CB Hub contracts
+  version: 0.1.0
+  description: |
+    What cb-hub reads from GitHub and what every plugin release must publish.
+    Validation lives in src/Domain/ReleaseParser.php (tests/ReleaseParserTest.php).
+    Only the fields listed here are read; GitHub sends many more, which are ignored.
+servers:
+  - url: https://api.github.com
+paths:
+  /repos/{owner}/{repo}/releases/latest:
+    get:
+      summary: Latest published release of a plugin repository
+      description: |
+        GitHub REST API, header X-GitHub-Api-Version 2022-11-28. Sent with
+        "Authorization: Bearer CB_HUB_GITHUB_TOKEN" when the constant is set
+        (required for private repositories). Cached for 6 hours.
+      parameters:
+        - { name: owner, in: path, required: true, schema: { type: string } }
+        - { name: repo, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The release.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GitHubRelease' }
+        '404':
+          description: No release, or a private repository read without a token.
+  /repos/{owner}/{repo}/releases/assets/{asset_id}:
+    get:
+      summary: Download a release asset (cb-hub.json or the plugin zip)
+      description: |
+        Sent with "Accept: application/octet-stream". GitHub answers with a
+        redirect to signed storage; the hub follows it without the token.
+        The zip is installed only if its SHA-256 equals the manifest's sha256.
+      parameters:
+        - { name: owner, in: path, required: true, schema: { type: string } }
+        - { name: repo, in: path, required: true, schema: { type: string } }
+        - { name: asset_id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '302':
+          description: Redirect to the file.
+          headers:
+            Location: { schema: { type: string, format: uri, pattern: '^https://' } }
+components:
+  schemas:
+    Version:
+      type: string
+      pattern: '^\d+(\.\d+){0,3}(-[0-9A-Za-z.]+)?$'
+    GitHubRelease:
+      type: object
+      required: [tag_name, draft, prerelease, html_url, assets]
+      properties:
+        tag_name:
+          type: string
+          description: The plugin version, with or without a leading "v".
+          pattern: '^v?\d+(\.\d+){0,3}(-[0-9A-Za-z.]+)?$'
+        draft: { type: boolean, const: false }
+        prerelease: { type: boolean, const: false }
+        html_url:
+          type: string
+          description: Must be on https://github.com/{owner}/{repo}/.
+        assets:
+          type: array
+          description: Must contain cb-hub.json and the package the manifest names.
+          items:
+            type: object
+            required: [name, url]
+            properties:
+              name: { type: string }
+              url:
+                type: string
+                description: Must be https://api.github.com/repos/{owner}/{repo}/releases/assets/{numeric id}.
+    Manifest:
+      title: cb-hub.json
+      description: Release asset written by .github/build-release.sh.
+      type: object
+      required: [slug, version, package, sha256]
+      properties:
+        slug:
+          type: string
+          description: Plugin folder name; must equal the catalog entry.
+        version:
+          $ref: '#/components/schemas/Version'
+          description: Must equal the release tag without "v" and the plugin's Version header.
+        package:
+          type: string
+          description: Name of the zip asset. The zip's root folder is the slug.
+        sha256: { type: string, pattern: '^[a-f0-9]{64}$' }
+        requires_php: { oneOf: [{ $ref: '#/components/schemas/Version' }, { type: 'null' }] }
+        requires_wp: { oneOf: [{ $ref: '#/components/schemas/Version' }, { type: 'null' }] }
+      example:
+        slug: cb-i18n
+        version: 0.2.0
+        package: cb-i18n.zip
+        sha256: a3f1c2d4e5b6a7980123456789abcdef0123456789abcdef0123456789abcdef
+        requires_php: '8.1'
+        requires_wp: '6.5'
