@@ -13,9 +13,19 @@ final class CatalogTest extends TestCase
         $slugs = array_map(static fn(CatalogEntry $e) => $e->slug, Catalog::default()->entries());
 
         self::assertSame(
-            ['cb-hub', 'cb-i18n', 'cb-frozen-delivery', 'cb-measurement', 'commerceos-woo', 'akantio-pos', 'akache'],
+            ['cb-hub', 'cb-i18n', 'cb-frozen-delivery', 'cb-email-guard', 'cb-measurement', 'commerceos-woo', 'akantio-pos', 'akache'],
             $slugs
         );
+    }
+
+    public function testEmailGuardUpdatesFromItsOwnRepository(): void
+    {
+        $guard = Catalog::default()->find('cb-email-guard');
+
+        self::assertSame('cb-email-guard/cb-email-guard.php', $guard->file);
+        self::assertSame('adirkuhn/cb-email-guard', $guard->repo);
+        self::assertSame('cb-email-guard', $guard->menuSlug);
+        self::assertTrue($guard->updatesFromGitHub());
     }
 
     public function testRepositoryCanDifferFromFolder(): void

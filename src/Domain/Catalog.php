@@ -16,6 +16,7 @@ final class Catalog
             new CatalogEntry('cb-hub', 'CB Hub', 'cb-hub/cb-hub.php', 'adirkuhn/cb-hub', null, 'Lists, installs and updates the shop\'s own plugins.'),
             new CatalogEntry('cb-i18n', 'CB i18n', 'cb-i18n/cb-i18n.php', 'adirkuhn/cb-i18n', 'cb-i18n', 'Language versions of the shop (/nl/, /en/).'),
             new CatalogEntry('cb-frozen-delivery', 'CB Frozen Delivery', 'cb-frozen-delivery/cb-frozen-delivery.php', 'adirkuhn/cb-frozen-delivery', 'cb-frozen-delivery', 'Local delivery of frozen products on booked days.'),
+            new CatalogEntry('cb-email-guard', 'CB Email Guard', 'cb-email-guard/cb-email-guard.php', 'adirkuhn/cb-email-guard', 'cb-email-guard', 'Email typo suggestions; blocks disposable, relay and spam sign-up addresses.'),
             new CatalogEntry('cb-measurement', 'CB Measurement', 'cb-measurement/cb-measurement.php', 'adirkuhn/cb-measurement', null, 'Google Analytics 4 and Google Ads measurement.'),
             new CatalogEntry('commerceos-woo', 'CommerceOS Sync', 'commerceos-woo/commerceos-woo.php', 'adirkuhn/commerceos-woo', 'commerceos', 'Syncs WooCommerce with CommerceOS.'),
             new CatalogEntry('akantio-pos', 'Akantio POS', 'akantio-pos/akantio-pos.php', 'adirkuhn/akantio_woo', 'akantio-pos-settings', 'Connects the Akantio POS app to WooCommerce.'),

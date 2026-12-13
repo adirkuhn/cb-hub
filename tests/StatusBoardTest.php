@@ -25,7 +25,7 @@ final class StatusBoardTest extends TestCase
     public function testOneRowPerCatalogEntryInOrder(): void
     {
         self::assertSame(
-            ['cb-hub', 'cb-i18n', 'cb-frozen-delivery', 'cb-measurement', 'commerceos-woo', 'akantio-pos', 'akache'],
+            ['cb-hub', 'cb-i18n', 'cb-frozen-delivery', 'cb-email-guard', 'cb-measurement', 'commerceos-woo', 'akantio-pos', 'akache'],
             array_keys($this->rows())
         );
     }
